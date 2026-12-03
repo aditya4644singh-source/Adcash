@@ -2,12 +2,13 @@
 {
   "name": "adcash-bot",
   "version": "1.0.0",
-  "description": "AdCash Telegram Bot",
+  "description": "AdCash Demo App",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
     "express": "^4.21.2",
     "telegraf": "^4.16.3"
   }
