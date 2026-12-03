@@ -1,8 +1,9 @@
+
 const express = require("express");
 const { Telegraf, Markup } = require("telegraf");
+const { createClient } = require("@supabase/supabase-js");
 
 const app = express();
-
 app.use(express.json());
 
 const PORT = process.env.PORT || 3000;
@@ -11,6 +12,15 @@ const APP_URL = process.env.APP_URL;
 
 const ADMIN_USER = process.env.ADMIN_USER;
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
+
+// Supabase Demo Connection
+const supabase =
+  SUPABASE_URL && SUPABASE_ANON_KEY
+    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+    : null;
 
 // Private Admin Login
 function adminAuth(req, res, next) {
@@ -21,7 +31,14 @@ function adminAuth(req, res, next) {
     return res.status(401).send("Admin Login Required");
   }
 
-  const decoded = Buffer.from(auth.slice(6), "base64").toString();
+  let decoded;
+
+  try {
+    decoded = Buffer.from(auth.slice(6), "base64").toString();
+  } catch {
+    return res.status(401).send("Invalid Login");
+  }
+
   const separator = decoded.indexOf(":");
 
   if (separator < 0) {
@@ -43,7 +60,12 @@ function adminAuth(req, res, next) {
   next();
 }
 
-// Admin Dashboard
+// Home
+app.get("/", (req, res) => {
+  res.send("AdCash Server is Running");
+});
+
+// Private Admin Dashboard
 app.get("/admin", adminAuth, (req, res) => {
   res.send(`
   <!DOCTYPE html>
@@ -92,12 +114,12 @@ app.get("/admin", adminAuth, (req, res) => {
 
     <div class="card">
       <h2>Dashboard Overview</h2>
-      <p>Total Users / कुल यूज़र</p>
+      <p>Total Demo Users / डेमो यूज़र</p>
       <div class="number">0</div>
     </div>
 
     <div class="card">
-      <p>Total Rewards / कुल रिवॉर्ड</p>
+      <p>Total Demo Rewards / डेमो रिवॉर्ड</p>
       <div class="number">₹0.00</div>
     </div>
 
@@ -107,25 +129,20 @@ app.get("/admin", adminAuth, (req, res) => {
     </div>
 
     <div class="card">
-      <p>Approved Withdrawals / मंजूर रिक्वेस्ट</p>
-      <div class="number">0</div>
-    </div>
-
-    <div class="card">
-      <h2>Withdrawal Management</h2>
-      <p>No withdrawal requests yet.</p>
-      <p>अभी कोई रिक्वेस्ट नहीं है।</p>
-    </div>
-
-    <div class="card">
       <h2>Advertisement Status</h2>
       <p>Demo Mode / डेमो मोड</p>
       <p>कोई वास्तविक Ad Network कनेक्ट नहीं है।</p>
     </div>
 
     <div class="card">
+      <h2>Database Status</h2>
+      <p>Demo Database Connection</p>
+      <p>Check: /db-health</p>
+    </div>
+
+    <div class="card">
       <h2>Important Notice</h2>
-      <p>This is a demo dashboard. No real users, rewards or payments are connected.</p>
+      <p>This is a demo dashboard. No real rewards or payments are connected.</p>
       <p>यह केवल डेमो डैशबोर्ड है।</p>
     </div>
   </body>
@@ -133,7 +150,31 @@ app.get("/admin", adminAuth, (req, res) => {
   `);
 });
 
-// Health Check
+// Database Health Check
+app.get("/db-health", async (req, res) => {
+  if (!supabase) {
+    return res.status(503).send("Supabase configuration missing");
+  }
+
+  try {
+    const { error } = await supabase
+      .from("demo_users")
+      .select("id")
+      .limit(1);
+
+    if (error) {
+      console.error("Database error:", error.message);
+      return res.status(500).send("Database Check Failed");
+    }
+
+    res.send("AdCash Demo Database Connected");
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send("Database Check Failed");
+  }
+});
+
+// Server Health Check
 app.get("/health", (req, res) => {
   res.send("AdCash Server is Running");
 });
