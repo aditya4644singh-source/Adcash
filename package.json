@@ -10,6 +10,9 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "express": "^4.21.2",
-    "telegraf": "^4.16.3"
+    "telegraf": "^4.16.3",
+    "bcryptjs": "^2.4.3",
+    "jsonwebtoken": "^9.0.2"
   }
 }
+
