@@ -7,128 +7,93 @@
 <title>AdCash</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#f1f8f3;
- font-family:Arial,sans-serif;color:#173c27;
-}
-header{
- background:#087d3c;color:white;
- padding:22px;text-align:center;
- border-radius:0 0 22px 22px;
-}
-header h1{margin:0;font-size:28px}
-header p{margin:7px 0 0}
+body{margin:0;background:#f1f8f3;font-family:Arial;color:#173c27}
+header{background:#087d3c;color:white;padding:22px;text-align:center;border-radius:0 0 22px 22px}
 .container{padding:16px;max-width:500px;margin:auto}
-.card{
- background:white;padding:18px;margin:14px 0;
- border-radius:16px;box-shadow:0 3px 12px #00000012;
-}
+.card{background:white;padding:18px;margin:14px 0;border-radius:16px;box-shadow:0 3px 12px #0001}
 .balance{background:#087d3c;color:white}
 .balance h2{font-size:30px;margin:8px 0}
-button{
- width:100%;padding:14px;border:0;
- border-radius:10px;background:#087d3c;
- color:white;font-size:16px;font-weight:bold;
- margin-top:12px;cursor:pointer;
-}
+button{width:100%;padding:14px;border:0;border-radius:10px;background:#087d3c;color:white;font-size:16px;font-weight:bold;margin-top:12px}
 .secondary{background:#e5f4e9;color:#087d3c}
-input{
- width:100%;padding:13px;margin-top:10px;
- border:1px solid #ccc;border-radius:9px;
-}
-.small{font-size:12px;color:#777}
+input{width:100%;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:9px}
+.small{font-size:12px;color:#777;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
 <header>
 <h1>💚 AdCash</h1>
-<p>Complete Tasks • Earn Demo Rewards</p>
+<p>Complete Tasks • Demo Rewards</p>
 </header>
 
 <div class="container">
-
 <div class="card balance">
 <p>Demo Wallet Balance</p>
-<h2>₹<span id="balance">0.00</span></h2>
-<small>Test balance only — no real money</small>
+<h2>₹0.00</h2>
+<small>Demo mode only</small>
 </div>
 
 <div class="card">
 <h3>📺 Watch Ads</h3>
-<p>Try the demo advertisement task.</p>
-<button onclick="demoTask()">Start Demo Task</button>
+<p>Try a demo task.</p>
+<button onclick="alert('Demo task only. No reward credited.')">Start Demo Task</button>
 </div>
 
 <div class="card">
 <h3>📢 Join Telegram & Earn</h3>
-<p>Visit our official Telegram channel.</p>
-<button onclick="joinChannel()">Join Telegram Channel</button>
-<p id="channelStatus" class="small"></p>
+<p>Visit our channel.</p>
+<button onclick="window.open('https://t.me/cashearnad','_blank')">Join Telegram Channel</button>
 </div>
 
 <div class="card">
 <h3>👥 Refer & Earn</h3>
-<p>Share AdCash with your friends.</p>
-<button class="secondary" onclick="shareApp()">Share AdCash</button>
+<p>Your referral link:</p>
+<input id="refLink" readonly>
+<button onclick="shareReferral()">Share Referral Link</button>
+<p id="shareStatus" class="small"></p>
+<h3>Demo Referrals: 0</h3>
+<small class="small">Referral count is not verified yet.</small>
 </div>
 
 <div class="card">
 <h3>💰 Demo Withdrawal</h3>
-<p>Minimum withdrawal: ₹50</p>
-<input type="number" id="withdrawAmount" placeholder="Enter amount">
-<button onclick="withdraw()">Test Withdrawal Request</button>
+<p>Minimum: ₹50</p>
+<input type="number" id="amount" placeholder="Enter demo amount">
+<button onclick="demoWithdraw()">Test Request</button>
 <p id="withdrawStatus" class="small"></p>
 </div>
 
 <div class="card">
 <h3>ℹ️ About AdCash</h3>
-<p>AdCash is currently in demo mode. Tasks, rewards and withdrawals are simulations only.</p>
+<p>AdCash is currently in demo mode. No real payments or rewards are processed.</p>
 </div>
-
 </div>
 
 <script>
-let balance = 0;
+const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
+const userId = user?.id ? String(user.id) : "DEMO";
+const referralLink = "https://t.me/Adcash?startapp=ref_" + userId;
+document.getElementById("refLink").value = referralLink;
 
-function updateBalance(){
- document.getElementById("balance").innerText =
- balance.toFixed(2);
+if(window.Telegram?.WebApp){
+ window.Telegram.WebApp.ready();
 }
 
-function demoTask(){
- alert("Demo task completed! No real reward is credited.");
-}
-
-function joinChannel(){
- window.open("https://t.me/cashearnad","_blank");
- document.getElementById("channelStatus").innerText =
- "Please visit the channel. Membership is not verified.";
-}
-
-function shareApp(){
+async function shareReferral(){
+ const text = "Join AdCash using my referral link: " + referralLink;
  if(navigator.share){
-  navigator.share({
-   title:"AdCash",
-   text:"Check out AdCash!",
-   url:"https://t.me/cashearnad"
-  });
+  try{
+   await navigator.share({title:"AdCash",text:text,url:referralLink});
+  }catch(e){}
  }else{
-  alert("Open Telegram and share your channel link: https://t.me/cashearnad");
+  window.open("https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent("Join AdCash!"),"_blank");
  }
+ document.getElementById("shareStatus").innerText="Demo sharing link prepared.";
 }
 
-function withdraw(){
- let amount = Number(document.getElementById("withdrawAmount").value);
- if(amount < 50 || !Number.isFinite(amount)){
-  document.getElementById("withdrawStatus").innerText =
-  "Enter a valid demo amount of at least ₹50.";
-  return;
- }
- document.getElementById("withdrawStatus").innerText =
- "Demo only: No withdrawal or payment has been made.";
+function demoWithdraw(){
+ document.getElementById("withdrawStatus").innerText=
+ "Demo only. No withdrawal or payment has been made.";
 }
 </script>
-
 </body>
 </html>
