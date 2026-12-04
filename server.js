@@ -119,7 +119,16 @@ bot.start(async (ctx) => {
 bot.catch((err) => {
   console.error("Telegram Bot Error:", err);
 });
+app.get("/referrals/:userId", (req, res) => {
+  const userId = req.params.userId;
 
+  res.json({
+    userId,
+    message: "Referral demo API is working",
+    count: 0,
+    mode: "DEMO"
+  });
+});
 // Start server and bot
 app.listen(PORT, async () => {
   console.log("AdCash server running on port " + PORT);
