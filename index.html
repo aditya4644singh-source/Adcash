@@ -5,95 +5,306 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AdCash</title>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f1f8f3;font-family:Arial;color:#173c27}
-header{background:#087d3c;color:white;padding:22px;text-align:center;border-radius:0 0 22px 22px}
-.container{padding:16px;max-width:500px;margin:auto}
-.card{background:white;padding:18px;margin:14px 0;border-radius:16px;box-shadow:0 3px 12px #0001}
-.balance{background:#087d3c;color:white}
-.balance h2{font-size:30px;margin:8px 0}
-button{width:100%;padding:14px;border:0;border-radius:10px;background:#087d3c;color:white;font-size:16px;font-weight:bold;margin-top:12px}
-.secondary{background:#e5f4e9;color:#087d3c}
-input{width:100%;padding:13px;margin-top:10px;border:1px solid #ccc;border-radius:9px}
-.small{font-size:12px;color:#777;overflow-wrap:anywhere}
+
+body{
+ margin:0;
+ background:#f1f8f3;
+ font-family:Arial,sans-serif;
+ color:#173c27;
+}
+
+header{
+ background:#087d3c;
+ color:white;
+ padding:22px;
+ text-align:center;
+ border-radius:0 0 22px 22px;
+}
+
+.container{
+ padding:16px;
+ max-width:500px;
+ margin:auto;
+}
+
+.card{
+ background:white;
+ padding:18px;
+ margin:14px 0;
+ border-radius:16px;
+ box-shadow:0 3px 12px #0001;
+}
+
+.balance{
+ background:#087d3c;
+ color:white;
+}
+
+.balance h2{
+ font-size:32px;
+ margin:8px 0;
+}
+
+button{
+ width:100%;
+ padding:14px;
+ border:0;
+ border-radius:10px;
+ background:#087d3c;
+ color:white;
+ font-size:16px;
+ font-weight:bold;
+ margin-top:12px;
+ cursor:pointer;
+}
+
+.secondary{
+ background:#e5f4e9;
+ color:#087d3c;
+}
+
+input{
+ width:100%;
+ padding:13px;
+ margin-top:10px;
+ border:1px solid #ccc;
+ border-radius:9px;
+ font-size:15px;
+}
+
+.small{
+ font-size:12px;
+ color:#777;
+ overflow-wrap:anywhere;
+}
+
+.balance .small{
+ color:#e0f5e7;
+}
+
+footer{
+ text-align:center;
+ padding:20px;
+ color:#777;
+ font-size:12px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>💚 AdCash</h1>
-<p>Complete Tasks • Demo Rewards</p>
+<p>Complete Tasks • Earn Rewards</p>
 </header>
 
 <div class="container">
+
+<!-- WALLET -->
 <div class="card balance">
-<p>Demo Wallet Balance</p>
-<h2>₹0.00</h2>
-<small>Demo mode only</small>
+<p>Wallet Balance</p>
+<h2 id="balance">₹0.00</h2>
+<small class="small">Demo mode only</small>
 </div>
 
+<!-- PROFILE -->
+<div class="card">
+<h3>👤 My Account</h3>
+<p id="username">Welcome to AdCash!</p>
+<p class="small" id="userId">User ID: Demo</p>
+</div>
+
+<!-- WATCH ADS -->
 <div class="card">
 <h3>📺 Watch Ads</h3>
-<p>Try a demo task.</p>
-<button onclick="alert('Demo task only. No reward credited.')">Start Demo Task</button>
+<p>Complete demo tasks.</p>
+<button onclick="demoTask()">Start Demo Task</button>
+<p id="taskStatus" class="small"></p>
 </div>
 
+<!-- TELEGRAM -->
 <div class="card">
 <h3>📢 Join Telegram & Earn</h3>
-<p>Visit our channel.</p>
-<button onclick="window.open('https://t.me/cashearnad','_blank')">Join Telegram Channel</button>
+<p>Visit our official Telegram channel.</p>
+<button onclick="joinTelegram()">Join Telegram Channel</button>
 </div>
 
+<!-- REFERRAL -->
 <div class="card">
 <h3>👥 Refer & Earn</h3>
 <p>Your referral link:</p>
+
 <input id="refLink" readonly>
+
 <button onclick="shareReferral()">Share Referral Link</button>
+
 <p id="shareStatus" class="small"></p>
+
 <h3>Demo Referrals: 0</h3>
-<small class="small">Referral count is not verified yet.</small>
+<p class="small">Referral tracking is not connected yet.</p>
 </div>
 
+<!-- WITHDRAWAL -->
 <div class="card">
-<h3>💰 Demo Withdrawal</h3>
-<p>Minimum: ₹50</p>
-<input type="number" id="amount" placeholder="Enter demo amount">
-<button onclick="demoWithdraw()">Test Request</button>
+<h3>💰 Withdrawal</h3>
+<p>Minimum withdrawal: ₹50</p>
+
+<input
+ type="number"
+ id="amount"
+ placeholder="Enter amount"
+ min="50"
+>
+
+<input
+ type="text"
+ id="upi"
+ placeholder="Enter UPI ID"
+>
+
+<button onclick="demoWithdraw()">Submit Demo Request</button>
+
 <p id="withdrawStatus" class="small"></p>
 </div>
 
+<!-- ABOUT -->
 <div class="card">
 <h3>ℹ️ About AdCash</h3>
-<p>AdCash is currently in demo mode. No real payments or rewards are processed.</p>
+<p>
+Welcome to AdCash. Complete tasks and explore our demo rewards system.
+</p>
+<p class="small">
+This version is for testing only. No real earnings,
+ad rewards or payments are processed.
+</p>
 </div>
+
 </div>
+
+<footer>
+© 2026 AdCash | Demo Version
+</footer>
 
 <script>
-const user = window.Telegram?.WebApp?.initDataUnsafe?.user;
-const userId = user?.id ? String(user.id) : "DEMO";
-const referralLink = "https://t.me/Adcash?startapp=ref_" + userId;
-document.getElementById("refLink").value = referralLink;
 
-if(window.Telegram?.WebApp){
- window.Telegram.WebApp.ready();
+// API CONFIGURATION
+const API_BASE = "https://adcash-0oen.onrender.com";
+
+// TELEGRAM SETTINGS
+const tg = window.Telegram?.WebApp;
+const user = tg?.initDataUnsafe?.user;
+
+const userId = user?.id
+ ? String(user.id)
+ : "DEMO";
+
+const username = user?.first_name || "Guest";
+
+// IMPORTANT:
+// Replace with your actual Telegram BOT username.
+// Do not use your channel username here.
+const BOT_USERNAME = "YOUR_BOT_USERNAME";
+
+// REFERRAL LINK
+const referralLink =
+ "https://t.me/" + BOT_USERNAME +
+ "?startapp=ref_" + userId;
+
+document.getElementById("refLink").value =
+ referralLink;
+
+document.getElementById("username").innerText =
+ "Welcome, " + username + "!";
+
+document.getElementById("userId").innerText =
+ "User ID: " + userId;
+
+// TELEGRAM INITIALIZATION
+if(tg){
+ tg.ready();
+ tg.expand();
 }
 
+// JOIN TELEGRAM
+function joinTelegram(){
+ window.open(
+  "https://t.me/cashearnad",
+  "_blank"
+ );
+}
+
+// DEMO TASK
+function demoTask(){
+ document.getElementById("taskStatus").innerText =
+ "Demo task completed. No reward credited.";
+}
+
+// SHARE REFERRAL
 async function shareReferral(){
- const text = "Join AdCash using my referral link: " + referralLink;
- if(navigator.share){
-  try{
-   await navigator.share({title:"AdCash",text:text,url:referralLink});
-  }catch(e){}
- }else{
-  window.open("https://t.me/share/url?url="+encodeURIComponent(referralLink)+"&text="+encodeURIComponent("Join AdCash!"),"_blank");
+
+ const text =
+ "Join AdCash using my referral link: " +
+ referralLink;
+
+ try{
+
+  if(navigator.share){
+   await navigator.share({
+    title:"Join AdCash",
+    text:text,
+    url:referralLink
+   });
+  }else{
+   await navigator.clipboard.writeText(text);
+
+   document.getElementById("shareStatus").innerText =
+   "Referral link copied!";
+  }
+
+ }catch(error){
+
+  document.getElementById("shareStatus").innerText =
+  "Sharing cancelled or unavailable.";
+
  }
- document.getElementById("shareStatus").innerText="Demo sharing link prepared.";
 }
 
+// DEMO WITHDRAWAL
 function demoWithdraw(){
- document.getElementById("withdrawStatus").innerText=
- "Demo only. No withdrawal or payment has been made.";
+
+ const amount = Number(
+  document.getElementById("amount").value
+ );
+
+ const upi =
+  document.getElementById("upi").value.trim();
+
+ const status =
+  document.getElementById("withdrawStatus");
+
+ if(!amount || amount < 50){
+  status.innerText =
+  "Minimum withdrawal amount is ₹50.";
+  return;
+ }
+
+ if(!upi){
+  status.innerText =
+  "Please enter your UPI ID.";
+  return;
+ }
+
+ status.innerText =
+ "Demo only: Request was not sent. No payment will be processed.";
+
 }
+
 </script>
+
 </body>
 </html>
