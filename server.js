@@ -3,6 +3,9 @@ const express = require("express");
 const { Telegraf, Markup } = require("telegraf");
 const { createClient } = require("@supabase/supabase-js");
 
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const crypto = require("crypto");
 const app = express();
 app.use(express.json());
 
@@ -39,6 +42,146 @@ app.get("/db-health", async (req, res) => {
   }
 
   res.json({ status: "Database Connected" });
+});
+
+app.post("/signup", async (req, res) => {
+  try {
+    const { full_name, mobile_number, password, referral_code } = req.body;
+
+    if (!full_name || !mobile_number || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "All required fields are needed"
+      });
+    }
+
+    if (!/^[6-9]\d{9}$/.test(String(mobile_number))) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Indian mobile number"
+      });
+    }
+
+    if (String(password).length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 10 characters"
+      });
+    }
+
+    const { data: existing } = await supabase
+      .from("users")
+      .select("id")
+      .eq("mobile_number", String(mobile_number))
+      .maybeSingle();
+
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: "Mobile number already registered"
+      });
+    }
+
+    const password_hash = await bcrypt.hash(password, 12);
+    const newReferralCode = crypto.randomBytes(6).toString("hex");
+
+    const { data, error } = await supabase
+      .from("users")
+      .insert({
+        full_name,
+        mobile_number: String(mobile_number),
+        password_hash,
+        referral_code: newReferralCode,
+        referred_by: referral_code || null
+      })
+      .select("id, full_name, referral_code")
+      .single();
+
+    if (error) throw error;
+
+    res.status(201).json({
+      success: true,
+      message: "Account created successfully",
+      user: data
+    });
+
+  } catch (error) {
+    console.error("Signup error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Registration failed"
+    });
+  }
+});
+
+app.post("/signup", async (req, res) => {
+  try {
+    const { full_name, mobile_number, password, referral_code } = req.body;
+
+    if (!full_name || !mobile_number || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "All required fields are needed"
+      });
+    }
+
+    if (!/^[6-9]\d{9}$/.test(String(mobile_number))) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid Indian mobile number"
+      });
+    }
+
+    if (String(password).length < 10) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 10 characters"
+      });
+    }
+
+    const { data: existing } = await supabase
+      .from("users")
+      .select("id")
+      .eq("mobile_number", String(mobile_number))
+      .maybeSingle();
+
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: "Mobile number already registered"
+      });
+    }
+
+    const password_hash = await bcrypt.hash(password, 12);
+    const newReferralCode = crypto.randomBytes(6).toString("hex");
+
+    const { data, error } = await supabase
+      .from("users")
+      .insert({
+        full_name,
+        mobile_number: String(mobile_number),
+        password_hash,
+        referral_code: newReferralCode,
+        referred_by: referral_code || null
+      })
+      .select("id, full_name, referral_code")
+      .single();
+
+    if (error) throw error;
+
+    res.status(201).json({
+      success: true,
+      message: "Account created successfully",
+      user: data
+    });
+
+  } catch (error) {
+    console.error("Signup error:", error.message);
+    res.status(500).json({
+      success: false,
+      message: "Registration failed"
+    });
+  }
 });
 
 // Referral statistics (demo only)
